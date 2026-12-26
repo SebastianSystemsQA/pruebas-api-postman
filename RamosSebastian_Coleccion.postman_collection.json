@@ -1,0 +1,664 @@
+{
+  "info": {
+    "_postman_id": "3c727db2-9244-4592-b10d-6aea3ce2a373",
+    "name": "RamosSebastian_Coleccion",
+    "description": "**Observación:** el request 08 valida un 404 porque la API no persiste los carritos creados. El detalle está en su documentación.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60968847",
+    "_collection_link": "https://go.postman.co/collection/60968847-3c727db2-9244-4592-b10d-6aea3ce2a373?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01_Autenticación",
+      "item": [
+        {
+          "name": "01 - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code es 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta contiene accessToken, id y username\", function () {",
+                  "    pm.expect(response).to.have.property(\"accessToken\");",
+                  "    pm.expect(response).to.have.property(\"id\");",
+                  "    pm.expect(response).to.have.property(\"username\");",
+                  "});",
+                  "",
+                  "pm.test(\"Los datos tienen el tipo y valor esperados\", function () {",
+                  "    pm.expect(response.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(response.id).to.be.a(\"number\").and.to.eql(1);",
+                  "    pm.expect(response.username).to.eql(\"emilys\");",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"authToken\", response.accessToken);",
+                  "    pm.collectionVariables.set(\"userId\", response.id);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"emilys\",\r\n  \"password\": \"emilyspass\",\r\n  \"expiresInMins\": 30\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Usuario autenticado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const userIdGuardado = Number(pm.collectionVariables.get(\"userId\"));",
+                  "",
+                  "pm.test(\"Status code es 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"El id coincide con el userId guardado en el login\", function () {",
+                  "    pm.expect(response.id).to.eql(userIdGuardado);",
+                  "});",
+                  "",
+                  "pm.test(\"Devuelve los datos del usuario autenticado\", function () {",
+                  "    pm.expect(response.username).to.eql(\"emilys\");",
+                  "    pm.expect(response.email).to.be.a(\"string\").and.include(\"@\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02_CRUD_Productos",
+      "item": [
+        {
+          "name": "03 - Listar productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code es 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta contiene un array products\", function () {",
+                  "    pm.expect(response.products).to.be.an(\"array\").and.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"La paginación es correcta\", function () {",
+                  "    pm.expect(response.limit).to.eql(5);",
+                  "    pm.expect(response.products).to.have.lengthOf(5);",
+                  "    pm.expect(response.total).to.be.a(\"number\").and.above(0);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 && response.products.length > 0) {",
+                  "    pm.collectionVariables.set(\"productId\", response.products[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?limit=5&skip=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "skip",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Obtener producto por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"id\", \"title\", \"price\", \"category\"],",
+                  "    properties: {",
+                  "        id: { type: \"integer\" },",
+                  "        title: { type: \"string\" },",
+                  "        price: { type: \"number\" },",
+                  "        category: { type: \"string\" }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Status code es 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta cumple el schema del producto\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"price es mayor a 0 y rating está entre 0 y 5\", function () {",
+                  "    pm.expect(response.price).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(response.rating).to.be.a(\"number\").and.within(0, 5);",
+                  "});",
+                  "",
+                  "pm.test(\"El id coincide con el productId guardado\", function () {",
+                  "    pm.expect(response.id).to.eql(Number(pm.collectionVariables.get(\"productId\")));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Crear producto",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var timestamp = new Date().getTime();",
+                  "pm.collectionVariables.set(\"timestamp\", timestamp);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const timestamp = String(pm.collectionVariables.get(\"timestamp\"));",
+                  "",
+                  "pm.test(\"Status code es 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Se asignó un id numérico al producto\", function () {",
+                  "    pm.expect(response.id).to.be.a(\"number\").and.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El title incluye 'Producto Test' y el timestamp\", function () {",
+                  "    pm.expect(response.title).to.include(\"Producto Test\");",
+                  "    pm.expect(response.title).to.include(timestamp);",
+                  "});",
+                  "",
+                  "pm.test(\"price y category coinciden con lo enviado\", function () {",
+                  "    pm.expect(response.price).to.eql(99.99);",
+                  "    pm.expect(response.category).to.eql(\"electronics\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"Producto Test {{timestamp}}\",\r\n  \"price\": 99.99,\r\n  \"category\": \"electronics\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "add"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Actualizar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code es 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"El title se actualizó a 'Producto Actualizado'\", function () {",
+                  "    pm.expect(response.title).to.eql(\"Producto Actualizado\");",
+                  "});",
+                  "",
+                  "pm.test(\"Se actualizó el producto 1 y conserva sus otros datos\", function () {",
+                  "    pm.expect(response.id).to.eql(1);",
+                  "    pm.expect(response.price).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(response.category).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"Producto Actualizado\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03_Workflow_E2E",
+      "item": [
+        {
+          "name": "07 - Crear carrito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const productId = Number(pm.collectionVariables.get(\"productId\"));",
+                  "const userId = Number(pm.collectionVariables.get(\"userId\"));",
+                  "",
+                  "pm.test(\"Status code es 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"El carrito contiene el producto con la cantidad pedida\", function () {",
+                  "    pm.expect(response.products).to.be.an(\"array\").and.not.empty;",
+                  "    const producto = response.products.find(p => p.id === productId);",
+                  "    pm.expect(producto, \"producto en el carrito\").to.exist;",
+                  "    pm.expect(producto.quantity).to.eql(2);",
+                  "});",
+                  "",
+                  "pm.test(\"El total es un número mayor a 0\", function () {",
+                  "    pm.expect(response.total).to.be.a(\"number\").and.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"El carrito pertenece al usuario logueado\", function () {",
+                  "    pm.expect(response.userId).to.eql(userId);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set(\"cartId\", response.id);",
+                  "    pm.collectionVariables.set(\"cartProductIds\", JSON.stringify(response.products.map(p => p.id)));",
+                  "}",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"userId\": {{userId}},\r\n  \"products\": [\r\n    { \"id\": {{productId}}, \"quantity\": 2 }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/carts/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "add"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Verificar carrito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const cartId = pm.collectionVariables.get(\"cartId\");",
+                  "const productId = Number(pm.collectionVariables.get(\"productId\"));",
+                  "const idsDelCarrito = JSON.parse(pm.collectionVariables.get(\"cartProductIds\") || \"[]\");",
+                  "",
+                  "pm.test(\"Status code es 404 (DummyJSON no persiste carritos nuevos)\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje indica que no existe el carrito creado\", function () {",
+                  "    pm.expect(response.message).to.include(String(cartId));",
+                  "    pm.expect(response.message).to.include(\"not found\");",
+                  "});",
+                  "",
+                  "pm.test(\"El carrito devuelto en el request 07 incluía el producto\", function () {",
+                  "    pm.expect(idsDelCarrito).to.include(productId);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "description": "**Desviación respecto de la consigna:** se pide status 200 y verificar el producto en GET `/carts/{{cartId}}`, pero la API responde 404 porque no persiste los carritos creados (punto 2.1). Los tests validan el comportamiento real, y la presencia del producto se comprueba contra la respuesta del request 07.  \nDejo adjuntado esto porque tuve un inconveniente y lo analize con la AI para poder entenderlo !"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04_Tests_Avanzados",
+      "item": [
+        {
+          "name": "09 - Performance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const tiempo = pm.response.responseTime;",
+                  "",
+                  "pm.test(\"Status code es 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"El tiempo de respuesta es menor a 1000 ms\", function () {",
+                  "    pm.expect(tiempo).to.be.below(1000);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta devuelve 20 productos\", function () {",
+                  "    pm.expect(response.products).to.be.an(\"array\").with.lengthOf(20);",
+                  "});",
+                  "",
+                  "if (tiempo < 200) {",
+                  "    console.log(`EXCELENTE: ${tiempo} ms`);",
+                  "} else if (tiempo < 500) {",
+                  "    console.log(`BUENA: ${tiempo} ms`);",
+                  "} else if (tiempo < 1000) {",
+                  "    console.log(`ACEPTABLE: ${tiempo} ms`);",
+                  "} else {",
+                  "    console.log(`DEFICIENTE: ${tiempo} ms`);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code es 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"La respuesta contiene el campo message\", function () {",
+                  "    pm.expect(response).to.have.property(\"message\");",
+                  "});",
+                  "",
+                  "pm.test(\"El mensaje indica que el producto no existe\", function () {",
+                  "    pm.expect(response.message).to.include(\"99999\").and.include(\"not found\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "99999"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://dummyjson.com"
+    },
+    {
+      "key": "authToken",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "cartId",
+      "value": ""
+    },
+    {
+      "key": "timestamp",
+      "value": ""
+    },
+    {
+      "key": "cartProductIds",
+      "value": ""
+    }
+  ]
+}
